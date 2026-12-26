@@ -98,9 +98,7 @@ func (h *SellerHandler) Update(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	writeJSON(w, http.StatusOK, map[string]string{
-		"message": "seller updated successfully",
-	})
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func (h *SellerHandler) Delete(w http.ResponseWriter, r *http.Request) {
