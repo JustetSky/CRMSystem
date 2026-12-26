@@ -1,0 +1,104 @@
+package service
+
+import (
+	"context"
+	"fmt"
+	"strings"
+
+	"crm-system/internal/domain"
+)
+
+type SellerService struct {
+	repo SellerRepository
+}
+
+func NewSellerService(repo SellerRepository) *SellerService {
+	return &SellerService{
+		repo: repo,
+	}
+}
+
+func (s *SellerService) Create(ctx context.Context, seller *domain.Seller) error {
+	if seller == nil {
+		return fmt.Errorf("seller is nil")
+	}
+
+	seller.Name = strings.TrimSpace(seller.Name)
+	seller.ContactInfo = strings.TrimSpace(seller.ContactInfo)
+
+	if seller.Name == "" {
+		return fmt.Errorf("seller name is required")
+	}
+
+	if seller.ContactInfo == "" {
+		return fmt.Errorf("seller contact info is required")
+	}
+
+	if err := s.repo.Create(ctx, seller); err != nil {
+		return fmt.Errorf("create seller: %w", err)
+	}
+
+	return nil
+}
+
+func (s *SellerService) GetByID(ctx context.Context, id int64) (*domain.Seller, error) {
+	if id <= 0 {
+		return nil, fmt.Errorf("invalid seller id")
+	}
+
+	seller, err := s.repo.GetByID(ctx, id)
+	if err != nil {
+		return nil, fmt.Errorf("get seller: %w", err)
+	}
+
+	return seller, nil
+}
+
+func (s *SellerService) GetAll(ctx context.Context) ([]domain.Seller, error) {
+	sellers, err := s.repo.GetAll(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("get sellers: %w", err)
+	}
+
+	return sellers, nil
+}
+
+func (s *SellerService) Update(ctx context.Context, id int64, seller *domain.Seller) error {
+	if id <= 0 {
+		return fmt.Errorf("invalid seller id")
+	}
+
+	if seller == nil {
+		return fmt.Errorf("seller is nil")
+	}
+
+	seller.ID = id
+	seller.Name = strings.TrimSpace(seller.Name)
+	seller.ContactInfo = strings.TrimSpace(seller.ContactInfo)
+
+	if seller.Name == "" {
+		return fmt.Errorf("seller name is required")
+	}
+
+	if seller.ContactInfo == "" {
+		return fmt.Errorf("seller contact info is required")
+	}
+
+	if err := s.repo.Update(ctx, seller); err != nil {
+		return fmt.Errorf("update seller: %w", err)
+	}
+
+	return nil
+}
+
+func (s *SellerService) Delete(ctx context.Context, id int64) error {
+	if id <= 0 {
+		return fmt.Errorf("invalid seller id")
+	}
+
+	if err := s.repo.Delete(ctx, id); err != nil {
+		return fmt.Errorf("delete seller: %w", err)
+	}
+
+	return nil
+}
