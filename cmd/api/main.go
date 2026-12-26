@@ -4,10 +4,16 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"net/http"
+	"os"
 	"time"
 
 	"crm-system/internal/config"
 	"crm-system/internal/database"
+	"crm-system/internal/handler"
+	"crm-system/internal/middleware"
+	"crm-system/internal/repository/postgres"
+	"crm-system/internal/service"
 )
 
 func main() {
@@ -17,33 +23,67 @@ func main() {
 }
 
 func run() error {
+	ctx := context.Background()
+
+	// Load application configuration from .env
 	cfg, err := config.Load()
 	if err != nil {
 		return fmt.Errorf("load config: %w", err)
 	}
 
-	ctx, cancel := context.WithTimeout(
-		context.Background(),
-		5*time.Second,
-	)
-	defer cancel()
-
+	// Connect to PostgreSQL
 	pool, err := database.NewPostgresPool(ctx, cfg)
 	if err != nil {
 		return fmt.Errorf("connect to database: %w", err)
 	}
 	defer pool.Close()
 
-	var dbName string
+	// Initialize repositories
+	sellerRepo := postgres.NewSellerRepository(pool)
+	transactionRepo := postgres.NewTransactionRepository(pool)
 
-	if err := pool.QueryRow(
-		ctx,
-		"SELECT current_database()",
-	).Scan(&dbName); err != nil {
-		return fmt.Errorf("query database: %w", err)
+	// Initialize services
+	sellerService := service.NewSellerService(sellerRepo)
+	transactionService := service.NewTransactionService(
+		transactionRepo,
+		sellerService,
+	)
+
+	// Initialize handlers
+	sellerHandler := handler.NewSellerHandler(sellerService)
+	transactionHandler := handler.NewTransactionHandler(transactionService)
+
+	// Register HTTP routes
+	mux := http.NewServeMux()
+	handler.RegisterRoutes(mux, sellerHandler, transactionHandler)
+
+	// Apply middleware
+	app := middleware.Recovery(
+		middleware.Logging(
+			middleware.CORS(mux),
+		),
+	)
+
+	// Configure HTTP server
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
 	}
 
-	log.Printf("Successfully connected to database: %s", dbName)
+	server := &http.Server{
+		Addr:         ":" + port,
+		Handler:      app,
+		ReadTimeout:  5 * time.Second,
+		WriteTimeout: 10 * time.Second,
+		IdleTimeout:  60 * time.Second,
+	}
+
+	log.Printf("HTTP server started on port %s", port)
+
+	if err := server.ListenAndServe(); err != nil &&
+		err != http.ErrServerClosed {
+		return fmt.Errorf("start HTTP server: %w", err)
+	}
 
 	return nil
 }
