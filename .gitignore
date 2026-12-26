@@ -1,0 +1,14 @@
+# Environment
+.env
+
+# Go
+*.exe
+*.test
+*.out
+
+# IDE
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
