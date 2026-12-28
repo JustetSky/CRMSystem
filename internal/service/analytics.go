@@ -9,6 +9,7 @@ import (
 	"github.com/shopspring/decimal"
 )
 
+// AnalyticsRepository defines database operations for sales analytics.
 type AnalyticsRepository interface {
 	GetTopSeller(
 		ctx context.Context,
@@ -25,7 +26,8 @@ type AnalyticsRepository interface {
 		offset int,
 	) ([]domain.SellerSales, int64, error)
 
-	GetBestPeriod(ctx context.Context,
+	GetBestPeriod(
+		ctx context.Context,
 		sellerID int64,
 		period domain.PeriodType,
 		from time.Time,

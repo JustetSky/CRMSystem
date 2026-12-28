@@ -5,11 +5,12 @@ import (
 	"net/http"
 )
 
+// Recovery recovers from panics and returns an internal server error.
 func Recovery(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		defer func() {
-			if err := recover(); err != nil {
-				log.Printf("panic recovered: %v", err)
+			if recovered := recover(); recovered != nil {
+				log.Printf("panic recovered: %v", recovered)
 
 				http.Error(
 					w,

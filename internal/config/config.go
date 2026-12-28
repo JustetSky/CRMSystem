@@ -8,6 +8,7 @@ import (
 	"github.com/joho/godotenv"
 )
 
+// Config contains the application configuration.
 type Config struct {
 	DBHost     string
 	DBPort     string
@@ -16,9 +17,10 @@ type Config struct {
 	DBPassword string
 }
 
+// Load loads the application configuration from environment variables.
 func Load() (Config, error) {
 	if err := godotenv.Load(); err != nil && !os.IsNotExist(err) {
-		return Config{}, fmt.Errorf("load .env: %w", err)
+		return Config{}, fmt.Errorf("load environment variables: %w", err)
 	}
 
 	cfg := Config{

@@ -13,14 +13,18 @@ import (
 	"github.com/shopspring/decimal"
 )
 
+// AnalyticsRepository provides database queries for sales analytics.
 type AnalyticsRepository struct {
 	pool *pgxpool.Pool
 }
 
+// NewAnalyticsRepository creates a new AnalyticsRepository.
 func NewAnalyticsRepository(pool *pgxpool.Pool) *AnalyticsRepository {
 	return &AnalyticsRepository{pool: pool}
 }
 
+// GetTopSeller retrieves the seller with the highest sales amount
+// within the specified date range.
 func (r *AnalyticsRepository) GetTopSeller(
 	ctx context.Context,
 	from time.Time,
@@ -51,12 +55,15 @@ func (r *AnalyticsRepository) GetTopSeller(
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, domain.ErrNotFound
 		}
+
 		return nil, fmt.Errorf("get top seller: %w", err)
 	}
 
 	return &result, nil
 }
 
+// GetSellersBelowAmount retrieves sellers whose total sales amount
+// is below the specified threshold within the date range.
 func (r *AnalyticsRepository) GetSellersBelowAmount(
 	ctx context.Context,
 	from time.Time,
@@ -81,7 +88,13 @@ func (r *AnalyticsRepository) GetSellersBelowAmount(
 
 	var total int64
 
-	if err := r.pool.QueryRow(ctx, countQuery, from, to, amount).Scan(&total); err != nil {
+	if err := r.pool.QueryRow(
+		ctx,
+		countQuery,
+		from,
+		to,
+		amount,
+	).Scan(&total); err != nil {
 		return nil, 0, fmt.Errorf("count sellers below amount: %w", err)
 	}
 
@@ -101,7 +114,15 @@ func (r *AnalyticsRepository) GetSellersBelowAmount(
 		LIMIT $4 OFFSET $5
 	`
 
-	rows, err := r.pool.Query(ctx, query, from, to, amount, limit, offset)
+	rows, err := r.pool.Query(
+		ctx,
+		query,
+		from,
+		to,
+		amount,
+		limit,
+		offset,
+	)
 	if err != nil {
 		return nil, 0, fmt.Errorf("get sellers below amount: %w", err)
 	}
@@ -112,7 +133,11 @@ func (r *AnalyticsRepository) GetSellersBelowAmount(
 	for rows.Next() {
 		var seller domain.SellerSales
 
-		if err := rows.Scan(&seller.SellerID, &seller.SellerName, &seller.TotalAmount); err != nil {
+		if err := rows.Scan(
+			&seller.SellerID,
+			&seller.SellerName,
+			&seller.TotalAmount,
+		); err != nil {
 			return nil, 0, fmt.Errorf("scan seller sales: %w", err)
 		}
 
@@ -126,6 +151,8 @@ func (r *AnalyticsRepository) GetSellersBelowAmount(
 	return results, total, nil
 }
 
+// GetBestPeriod retrieves the period with the highest sales amount
+// for a seller within the specified date range.
 func (r *AnalyticsRepository) GetBestPeriod(
 	ctx context.Context,
 	sellerID int64,
@@ -164,7 +191,14 @@ func (r *AnalyticsRepository) GetBestPeriod(
 	var result domain.BestPeriod
 	var periodStart time.Time
 
-	err := r.pool.QueryRow(ctx, query, dateTrunc, sellerID, from, to).Scan(
+	err := r.pool.QueryRow(
+		ctx,
+		query,
+		dateTrunc,
+		sellerID,
+		from,
+		to,
+	).Scan(
 		&periodStart,
 		&result.TotalAmount,
 	)
@@ -172,6 +206,7 @@ func (r *AnalyticsRepository) GetBestPeriod(
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, domain.ErrNotFound
 		}
+
 		return nil, fmt.Errorf("get best period: %w", err)
 	}
 

@@ -10,11 +10,13 @@ import (
 	"github.com/shopspring/decimal"
 )
 
+// AnalyticsService provides business logic for sales analytics.
 type AnalyticsService struct {
 	repo         AnalyticsRepository
 	sellerReader SellerReader
 }
 
+// NewAnalyticsService creates a new AnalyticsService.
 func NewAnalyticsService(
 	repo AnalyticsRepository,
 	sellerReader SellerReader,
@@ -25,6 +27,7 @@ func NewAnalyticsService(
 	}
 }
 
+// GetMostProductive retrieves the most productive seller for the current period.
 func (s *AnalyticsService) GetMostProductive(
 	ctx context.Context,
 	period domain.PeriodType,
@@ -42,6 +45,8 @@ func (s *AnalyticsService) GetMostProductive(
 	return result, nil
 }
 
+// GetSellersWithTotalLessThan retrieves sellers whose sales amount
+// is below the specified threshold for the current period.
 func (s *AnalyticsService) GetSellersWithTotalLessThan(
 	ctx context.Context,
 	period domain.PeriodType,
@@ -91,6 +96,8 @@ func (s *AnalyticsService) GetSellersWithTotalLessThan(
 	}, nil
 }
 
+// GetBestPeriod retrieves the best sales period for a seller
+// within the specified date range.
 func (s *AnalyticsService) GetBestPeriod(
 	ctx context.Context,
 	sellerID int64,
@@ -116,8 +123,7 @@ func (s *AnalyticsService) GetBestPeriod(
 		)
 	}
 
-	_, err := s.sellerReader.GetByID(ctx, sellerID)
-	if err != nil {
+	if _, err := s.sellerReader.GetByID(ctx, sellerID); err != nil {
 		return nil, fmt.Errorf("find seller: %w", err)
 	}
 
@@ -153,14 +159,18 @@ func currentPeriodRange(
 	switch period {
 	case domain.PeriodDay:
 		start = time.Date(
-			year, month, day,
+			year,
+			month,
+			day,
 			0, 0, 0, 0,
 			now.Location(),
 		)
 
 	case domain.PeriodMonth:
 		start = time.Date(
-			year, month, 1,
+			year,
+			month,
+			1,
 			0, 0, 0, 0,
 			now.Location(),
 		)
@@ -169,14 +179,18 @@ func currentPeriodRange(
 		startMonth := time.Month(((int(month)-1)/3)*3 + 1)
 
 		start = time.Date(
-			year, startMonth, 1,
+			year,
+			startMonth,
+			1,
 			0, 0, 0, 0,
 			now.Location(),
 		)
 
 	case domain.PeriodYear:
 		start = time.Date(
-			year, time.January, 1,
+			year,
+			time.January,
+			1,
 			0, 0, 0, 0,
 			now.Location(),
 		)

@@ -8,17 +8,23 @@ import (
 	"crm-system/internal/domain"
 )
 
+// SellerService provides business logic for managing sellers.
 type SellerService struct {
 	repo SellerRepository
 }
 
+// NewSellerService creates a new SellerService.
 func NewSellerService(repo SellerRepository) *SellerService {
 	return &SellerService{
 		repo: repo,
 	}
 }
 
-func (s *SellerService) Create(ctx context.Context, seller *domain.Seller) error {
+// Create validates and creates a new seller.
+func (s *SellerService) Create(
+	ctx context.Context,
+	seller *domain.Seller,
+) error {
 	if seller == nil {
 		return fmt.Errorf("%w: seller is nil", domain.ErrInvalidInput)
 	}
@@ -41,7 +47,11 @@ func (s *SellerService) Create(ctx context.Context, seller *domain.Seller) error
 	return nil
 }
 
-func (s *SellerService) GetByID(ctx context.Context, id int64) (*domain.Seller, error) {
+// GetByID retrieves a seller by its ID.
+func (s *SellerService) GetByID(
+	ctx context.Context,
+	id int64,
+) (*domain.Seller, error) {
 	if id <= 0 {
 		return nil, fmt.Errorf("%w: invalid seller id", domain.ErrInvalidInput)
 	}
@@ -54,7 +64,10 @@ func (s *SellerService) GetByID(ctx context.Context, id int64) (*domain.Seller, 
 	return seller, nil
 }
 
-func (s *SellerService) GetAll(ctx context.Context) ([]domain.Seller, error) {
+// GetAll retrieves all sellers.
+func (s *SellerService) GetAll(
+	ctx context.Context,
+) ([]domain.Seller, error) {
 	sellers, err := s.repo.GetAll(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("get sellers: %w", err)
@@ -63,7 +76,12 @@ func (s *SellerService) GetAll(ctx context.Context) ([]domain.Seller, error) {
 	return sellers, nil
 }
 
-func (s *SellerService) Update(ctx context.Context, id int64, seller *domain.Seller) error {
+// Update validates and updates an existing seller.
+func (s *SellerService) Update(
+	ctx context.Context,
+	id int64,
+	seller *domain.Seller,
+) error {
 	if id <= 0 {
 		return fmt.Errorf("%w: invalid seller id", domain.ErrInvalidInput)
 	}
@@ -91,7 +109,11 @@ func (s *SellerService) Update(ctx context.Context, id int64, seller *domain.Sel
 	return nil
 }
 
-func (s *SellerService) Delete(ctx context.Context, id int64) error {
+// Delete removes a seller by its ID.
+func (s *SellerService) Delete(
+	ctx context.Context,
+	id int64,
+) error {
 	if id <= 0 {
 		return fmt.Errorf("%w: invalid seller id", domain.ErrInvalidInput)
 	}

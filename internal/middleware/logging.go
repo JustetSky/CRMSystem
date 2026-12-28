@@ -6,9 +6,10 @@ import (
 	"time"
 )
 
+// Logging logs the HTTP method, request path, and request duration.
 func Logging(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		start := time.Now()
+		startTime := time.Now()
 
 		next.ServeHTTP(w, r)
 
@@ -16,7 +17,7 @@ func Logging(next http.Handler) http.Handler {
 			"%s %s %s",
 			r.Method,
 			r.URL.Path,
-			time.Since(start),
+			time.Since(startTime),
 		)
 	})
 }

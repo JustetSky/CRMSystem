@@ -7,11 +7,13 @@ import (
 	"crm-system/internal/domain"
 )
 
+// TransactionService provides business logic for managing transactions.
 type TransactionService struct {
 	repo         TransactionRepository
 	sellerReader SellerReader
 }
 
+// NewTransactionService creates a new TransactionService.
 func NewTransactionService(
 	repo TransactionRepository,
 	sellerReader SellerReader,
@@ -22,6 +24,7 @@ func NewTransactionService(
 	}
 }
 
+// Create validates and creates a new transaction.
 func (s *TransactionService) Create(
 	ctx context.Context,
 	transaction *domain.Transaction,
@@ -41,6 +44,7 @@ func (s *TransactionService) Create(
 	return nil
 }
 
+// GetByID retrieves a transaction by its ID.
 func (s *TransactionService) GetByID(
 	ctx context.Context,
 	id int64,
@@ -57,6 +61,7 @@ func (s *TransactionService) GetByID(
 	return transaction, nil
 }
 
+// GetAll retrieves all transactions.
 func (s *TransactionService) GetAll(
 	ctx context.Context,
 ) ([]domain.Transaction, error) {
@@ -68,6 +73,7 @@ func (s *TransactionService) GetAll(
 	return transactions, nil
 }
 
+// Update validates and updates an existing transaction.
 func (s *TransactionService) Update(
 	ctx context.Context,
 	id int64,
@@ -94,7 +100,11 @@ func (s *TransactionService) Update(
 	return nil
 }
 
-func (s *TransactionService) Delete(ctx context.Context, id int64) error {
+// Delete removes a transaction by its ID.
+func (s *TransactionService) Delete(
+	ctx context.Context,
+	id int64,
+) error {
 	if id <= 0 {
 		return fmt.Errorf("%w: invalid transaction id", domain.ErrInvalidInput)
 	}

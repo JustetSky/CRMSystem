@@ -11,14 +11,17 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
+// SellerRepository provides database operations for sellers.
 type SellerRepository struct {
 	pool *pgxpool.Pool
 }
 
+// NewSellerRepository creates a new SellerRepository.
 func NewSellerRepository(pool *pgxpool.Pool) *SellerRepository {
 	return &SellerRepository{pool: pool}
 }
 
+// Create inserts a new seller into the database.
 func (r *SellerRepository) Create(
 	ctx context.Context,
 	seller *domain.Seller,
@@ -35,7 +38,6 @@ func (r *SellerRepository) Create(
 		seller.Name,
 		seller.ContactInfo,
 	).Scan(&seller.ID, &seller.RegistrationDate)
-
 	if err != nil {
 		return fmt.Errorf("create seller: %w", err)
 	}
@@ -43,6 +45,7 @@ func (r *SellerRepository) Create(
 	return nil
 }
 
+// GetByID retrieves a seller by its ID.
 func (r *SellerRepository) GetByID(
 	ctx context.Context,
 	id int64,
@@ -61,7 +64,6 @@ func (r *SellerRepository) GetByID(
 		&seller.ContactInfo,
 		&seller.RegistrationDate,
 	)
-
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, domain.ErrNotFound
 	}
@@ -73,6 +75,7 @@ func (r *SellerRepository) GetByID(
 	return &seller, nil
 }
 
+// GetAll retrieves all sellers from the database.
 func (r *SellerRepository) GetAll(
 	ctx context.Context,
 ) ([]domain.Seller, error) {
@@ -113,6 +116,7 @@ func (r *SellerRepository) GetAll(
 	return sellers, nil
 }
 
+// Update modifies an existing seller in the database.
 func (r *SellerRepository) Update(
 	ctx context.Context,
 	seller *domain.Seller,
@@ -141,6 +145,7 @@ func (r *SellerRepository) Update(
 	return nil
 }
 
+// Delete removes a seller from the database by its ID.
 func (r *SellerRepository) Delete(
 	ctx context.Context,
 	id int64,

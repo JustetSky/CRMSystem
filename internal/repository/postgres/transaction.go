@@ -11,16 +11,17 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
+// TransactionRepository provides database operations for transactions.
 type TransactionRepository struct {
 	pool *pgxpool.Pool
 }
 
-func NewTransactionRepository(
-	pool *pgxpool.Pool,
-) *TransactionRepository {
+// NewTransactionRepository creates a new TransactionRepository.
+func NewTransactionRepository(pool *pgxpool.Pool) *TransactionRepository {
 	return &TransactionRepository{pool: pool}
 }
 
+// Create inserts a new transaction into the database.
 func (r *TransactionRepository) Create(
 	ctx context.Context,
 	transaction *domain.Transaction,
@@ -38,7 +39,6 @@ func (r *TransactionRepository) Create(
 		transaction.Amount,
 		transaction.PaymentType,
 	).Scan(&transaction.ID, &transaction.TransactionDate)
-
 	if err != nil {
 		return fmt.Errorf("create transaction: %w", err)
 	}
@@ -46,6 +46,7 @@ func (r *TransactionRepository) Create(
 	return nil
 }
 
+// GetByID retrieves a transaction by its ID.
 func (r *TransactionRepository) GetByID(
 	ctx context.Context,
 	id int64,
@@ -65,7 +66,6 @@ func (r *TransactionRepository) GetByID(
 		&transaction.PaymentType,
 		&transaction.TransactionDate,
 	)
-
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, domain.ErrNotFound
 	}
@@ -77,6 +77,7 @@ func (r *TransactionRepository) GetByID(
 	return &transaction, nil
 }
 
+// GetAll retrieves all transactions from the database.
 func (r *TransactionRepository) GetAll(
 	ctx context.Context,
 ) ([]domain.Transaction, error) {
@@ -118,6 +119,7 @@ func (r *TransactionRepository) GetAll(
 	return transactions, nil
 }
 
+// Update modifies an existing transaction in the database.
 func (r *TransactionRepository) Update(
 	ctx context.Context,
 	transaction *domain.Transaction,
@@ -149,6 +151,7 @@ func (r *TransactionRepository) Update(
 	return nil
 }
 
+// Delete removes a transaction from the database by its ID.
 func (r *TransactionRepository) Delete(
 	ctx context.Context,
 	id int64,
