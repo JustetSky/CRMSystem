@@ -2,7 +2,6 @@ package handler
 
 import (
 	"context"
-	"errors"
 	"net/http"
 	"strconv"
 
@@ -31,12 +30,12 @@ func (h *SellerHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var seller domain.Seller
 
 	if err := decodeJSON(r, &seller); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+		writeError(w, http.StatusBadRequest, "INVALID_REQUEST", "Invalid request body")
 		return
 	}
 
 	if err := h.service.Create(r.Context(), &seller); err != nil {
-		writeError(w, http.StatusInternalServerError, err.Error())
+		handleError(w, err)
 		return
 	}
 
@@ -46,7 +45,7 @@ func (h *SellerHandler) Create(w http.ResponseWriter, r *http.Request) {
 func (h *SellerHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 	sellers, err := h.service.GetAll(r.Context())
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, "failed to get sellers")
+		handleError(w, err)
 		return
 	}
 
@@ -56,18 +55,13 @@ func (h *SellerHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 func (h *SellerHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil || id <= 0 {
-		writeError(w, http.StatusBadRequest, "invalid seller id")
+		writeError(w, http.StatusBadRequest, "INVALID_ID", "Invalid seller ID")
 		return
 	}
 
 	seller, err := h.service.GetByID(r.Context(), id)
 	if err != nil {
-		if errors.Is(err, domain.ErrNotFound) {
-			writeError(w, http.StatusNotFound, "seller not found")
-			return
-		}
-
-		writeError(w, http.StatusInternalServerError, "failed to get seller")
+		handleError(w, err)
 		return
 	}
 
@@ -77,24 +71,19 @@ func (h *SellerHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 func (h *SellerHandler) Update(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil || id <= 0 {
-		writeError(w, http.StatusBadRequest, "invalid seller id")
+		writeError(w, http.StatusBadRequest, "INVALID_ID", "Invalid seller ID")
 		return
 	}
 
 	var seller domain.Seller
 
 	if err := decodeJSON(r, &seller); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+		writeError(w, http.StatusBadRequest, "INVALID_REQUEST", "Invalid request body")
 		return
 	}
 
 	if err := h.service.Update(r.Context(), id, &seller); err != nil {
-		if errors.Is(err, domain.ErrNotFound) {
-			writeError(w, http.StatusNotFound, "seller not found")
-			return
-		}
-
-		writeError(w, http.StatusInternalServerError, err.Error())
+		handleError(w, err)
 		return
 	}
 
@@ -104,17 +93,12 @@ func (h *SellerHandler) Update(w http.ResponseWriter, r *http.Request) {
 func (h *SellerHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil || id <= 0 {
-		writeError(w, http.StatusBadRequest, "invalid seller id")
+		writeError(w, http.StatusBadRequest, "INVALID_ID", "Invalid seller ID")
 		return
 	}
 
 	if err := h.service.Delete(r.Context(), id); err != nil {
-		if errors.Is(err, domain.ErrNotFound) {
-			writeError(w, http.StatusNotFound, "seller not found")
-			return
-		}
-
-		writeError(w, http.StatusInternalServerError, "failed to delete seller")
+		handleError(w, err)
 		return
 	}
 

@@ -20,18 +20,18 @@ func NewSellerService(repo SellerRepository) *SellerService {
 
 func (s *SellerService) Create(ctx context.Context, seller *domain.Seller) error {
 	if seller == nil {
-		return fmt.Errorf("seller is nil")
+		return fmt.Errorf("%w: seller is nil", domain.ErrInvalidInput)
 	}
 
 	seller.Name = strings.TrimSpace(seller.Name)
 	seller.ContactInfo = strings.TrimSpace(seller.ContactInfo)
 
 	if seller.Name == "" {
-		return fmt.Errorf("seller name is required")
+		return fmt.Errorf("%w: seller name is required", domain.ErrInvalidInput)
 	}
 
 	if seller.ContactInfo == "" {
-		return fmt.Errorf("seller contact info is required")
+		return fmt.Errorf("%w: seller contact info is required", domain.ErrInvalidInput)
 	}
 
 	if err := s.repo.Create(ctx, seller); err != nil {
@@ -43,7 +43,7 @@ func (s *SellerService) Create(ctx context.Context, seller *domain.Seller) error
 
 func (s *SellerService) GetByID(ctx context.Context, id int64) (*domain.Seller, error) {
 	if id <= 0 {
-		return nil, fmt.Errorf("invalid seller id")
+		return nil, fmt.Errorf("%w: invalid seller id", domain.ErrInvalidInput)
 	}
 
 	seller, err := s.repo.GetByID(ctx, id)
@@ -65,11 +65,11 @@ func (s *SellerService) GetAll(ctx context.Context) ([]domain.Seller, error) {
 
 func (s *SellerService) Update(ctx context.Context, id int64, seller *domain.Seller) error {
 	if id <= 0 {
-		return fmt.Errorf("invalid seller id")
+		return fmt.Errorf("%w: invalid seller id", domain.ErrInvalidInput)
 	}
 
 	if seller == nil {
-		return fmt.Errorf("seller is nil")
+		return fmt.Errorf("%w: seller is nil", domain.ErrInvalidInput)
 	}
 
 	seller.ID = id
@@ -77,11 +77,11 @@ func (s *SellerService) Update(ctx context.Context, id int64, seller *domain.Sel
 	seller.ContactInfo = strings.TrimSpace(seller.ContactInfo)
 
 	if seller.Name == "" {
-		return fmt.Errorf("seller name is required")
+		return fmt.Errorf("%w: seller name is required", domain.ErrInvalidInput)
 	}
 
 	if seller.ContactInfo == "" {
-		return fmt.Errorf("seller contact info is required")
+		return fmt.Errorf("%w: seller contact info is required", domain.ErrInvalidInput)
 	}
 
 	if err := s.repo.Update(ctx, seller); err != nil {
@@ -93,7 +93,7 @@ func (s *SellerService) Update(ctx context.Context, id int64, seller *domain.Sel
 
 func (s *SellerService) Delete(ctx context.Context, id int64) error {
 	if id <= 0 {
-		return fmt.Errorf("invalid seller id")
+		return fmt.Errorf("%w: invalid seller id", domain.ErrInvalidInput)
 	}
 
 	if err := s.repo.Delete(ctx, id); err != nil {

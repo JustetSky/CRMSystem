@@ -27,7 +27,7 @@ func (s *TransactionService) Create(
 	transaction *domain.Transaction,
 ) error {
 	if transaction == nil {
-		return fmt.Errorf("transaction is nil")
+		return fmt.Errorf("%w: transaction is nil", domain.ErrInvalidInput)
 	}
 
 	if err := s.validate(ctx, transaction); err != nil {
@@ -46,7 +46,7 @@ func (s *TransactionService) GetByID(
 	id int64,
 ) (*domain.Transaction, error) {
 	if id <= 0 {
-		return nil, fmt.Errorf("invalid transaction id")
+		return nil, fmt.Errorf("%w: invalid transaction id", domain.ErrInvalidInput)
 	}
 
 	transaction, err := s.repo.GetByID(ctx, id)
@@ -74,11 +74,11 @@ func (s *TransactionService) Update(
 	transaction *domain.Transaction,
 ) error {
 	if id <= 0 {
-		return fmt.Errorf("invalid transaction id")
+		return fmt.Errorf("%w: invalid transaction id", domain.ErrInvalidInput)
 	}
 
 	if transaction == nil {
-		return fmt.Errorf("transaction is nil")
+		return fmt.Errorf("%w: transaction is nil", domain.ErrInvalidInput)
 	}
 
 	transaction.ID = id
@@ -96,7 +96,7 @@ func (s *TransactionService) Update(
 
 func (s *TransactionService) Delete(ctx context.Context, id int64) error {
 	if id <= 0 {
-		return fmt.Errorf("invalid transaction id")
+		return fmt.Errorf("%w: invalid transaction id", domain.ErrInvalidInput)
 	}
 
 	if err := s.repo.Delete(ctx, id); err != nil {
@@ -111,17 +111,17 @@ func (s *TransactionService) validate(
 	transaction *domain.Transaction,
 ) error {
 	if transaction.SellerID <= 0 {
-		return fmt.Errorf("invalid seller id")
+		return fmt.Errorf("%w: invalid seller id", domain.ErrInvalidInput)
 	}
 
 	if !transaction.Amount.IsPositive() {
-		return fmt.Errorf("transaction amount must be positive")
+		return fmt.Errorf("%w: transaction amount must be positive", domain.ErrInvalidInput)
 	}
 
 	switch transaction.PaymentType {
 	case domain.PaymentCash, domain.PaymentCard, domain.PaymentTransfer:
 	default:
-		return fmt.Errorf("invalid payment type")
+		return fmt.Errorf("%w: invalid payment type", domain.ErrInvalidInput)
 	}
 
 	if _, err := s.sellerReader.GetByID(ctx, transaction.SellerID); err != nil {

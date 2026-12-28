@@ -2,11 +2,20 @@ package handler
 
 import (
 	"encoding/json"
+	"errors"
+	"log"
 	"net/http"
+
+	"crm-system/internal/domain"
 )
 
 type ErrorResponse struct {
-	Error string `json:"error"`
+	Error ErrorDetail `json:"error"`
+}
+
+type ErrorDetail struct {
+	Code    string `json:"code"`
+	Message string `json:"message"`
 }
 
 func writeJSON(w http.ResponseWriter, status int, data any) {
@@ -14,14 +23,55 @@ func writeJSON(w http.ResponseWriter, status int, data any) {
 	w.WriteHeader(status)
 
 	if err := json.NewEncoder(w).Encode(data); err != nil {
-		return
+		log.Printf("failed to encode JSON response: %v", err)
 	}
 }
 
-func writeError(w http.ResponseWriter, status int, message string) {
+func writeError(w http.ResponseWriter, status int, code, message string) {
 	writeJSON(w, status, ErrorResponse{
-		Error: message,
+		Error: ErrorDetail{
+			Code:    code,
+			Message: message,
+		},
 	})
+}
+
+func handleError(w http.ResponseWriter, err error) {
+	switch {
+	case errors.Is(err, domain.ErrNotFound):
+		writeError(
+			w,
+			http.StatusNotFound,
+			"NOT_FOUND",
+			"Requested resource not found",
+		)
+
+	case errors.Is(err, domain.ErrInvalidInput):
+		writeError(
+			w,
+			http.StatusBadRequest,
+			"VALIDATION_ERROR",
+			"Invalid request data",
+		)
+
+	case errors.Is(err, domain.ErrConflict):
+		writeError(
+			w,
+			http.StatusConflict,
+			"CONFLICT",
+			"Resource conflict",
+		)
+
+	default:
+		log.Printf("internal server error: %v", err)
+
+		writeError(
+			w,
+			http.StatusInternalServerError,
+			"INTERNAL_ERROR",
+			"Internal server error",
+		)
+	}
 }
 
 func decodeJSON(r *http.Request, dst any) error {

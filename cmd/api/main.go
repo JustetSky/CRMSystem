@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
@@ -81,7 +82,7 @@ func run() error {
 	log.Printf("HTTP server started on port %s", port)
 
 	if err := server.ListenAndServe(); err != nil &&
-		err != http.ErrServerClosed {
+		!errors.Is(err, http.ErrServerClosed) {
 		return fmt.Errorf("start HTTP server: %w", err)
 	}
 
