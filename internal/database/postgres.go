@@ -2,7 +2,7 @@ package database
 
 import (
 	"context"
-	"fmt"
+	"errors"
 	"net"
 	"net/url"
 
@@ -31,19 +31,19 @@ func NewPostgresPool(
 
 	poolConfig, err := pgxpool.ParseConfig(databaseURL.String())
 	if err != nil {
-		return nil, fmt.Errorf("parse database config: %w", err)
+		return nil, errors.Join(errors.New("parse database config"), err)
 	}
 
 	poolConfig.MaxConns = maxConnections
 
 	pool, err := pgxpool.NewWithConfig(ctx, poolConfig)
 	if err != nil {
-		return nil, fmt.Errorf("create database pool: %w", err)
+		return nil, errors.Join(errors.New("create database pool"), err)
 	}
 
 	if err := pool.Ping(ctx); err != nil {
 		pool.Close()
-		return nil, fmt.Errorf("ping database: %w", err)
+		return nil, errors.Join(errors.New("ping database"), err)
 	}
 
 	return pool, nil
