@@ -42,6 +42,7 @@ func run() error {
 	// Initialize repositories
 	sellerRepo := postgres.NewSellerRepository(pool)
 	transactionRepo := postgres.NewTransactionRepository(pool)
+	analyticsRepo := postgres.NewAnalyticsRepository(pool)
 
 	// Initialize services
 	sellerService := service.NewSellerService(sellerRepo)
@@ -49,14 +50,24 @@ func run() error {
 		transactionRepo,
 		sellerService,
 	)
+	analyticsService := service.NewAnalyticsService(
+		analyticsRepo,
+		sellerService,
+	)
 
 	// Initialize handlers
 	sellerHandler := handler.NewSellerHandler(sellerService)
 	transactionHandler := handler.NewTransactionHandler(transactionService)
+	analyticsHandler := handler.NewAnalyticsHandler(analyticsService)
 
 	// Register HTTP routes
 	mux := http.NewServeMux()
-	handler.RegisterRoutes(mux, sellerHandler, transactionHandler)
+	handler.RegisterRoutes(
+		mux,
+		sellerHandler,
+		transactionHandler,
+		analyticsHandler,
+	)
 
 	// Apply middleware
 	app := middleware.Recovery(
