@@ -1,3 +1,9 @@
+// @title CRM System API
+// @version 1.0
+// @description REST API for managing sellers, transactions, and sales analytics.
+// @BasePath /api/v1
+// @schemes http
+
 package main
 
 import (
@@ -9,12 +15,15 @@ import (
 	"os"
 	"time"
 
+	_ "crm-system/docs/swagger"
 	"crm-system/internal/config"
 	"crm-system/internal/database"
 	"crm-system/internal/handler"
 	"crm-system/internal/middleware"
 	"crm-system/internal/repository/postgres"
 	"crm-system/internal/service"
+
+	httpSwagger "github.com/swaggo/http-swagger"
 )
 
 func main() {
@@ -26,25 +35,25 @@ func main() {
 func run() error {
 	ctx := context.Background()
 
-	// Load application configuration from .env
+	// Load application configuration.
 	cfg, err := config.Load()
 	if err != nil {
 		return fmt.Errorf("load config: %w", err)
 	}
 
-	// Connect to PostgreSQL
+	// Connect to PostgreSQL.
 	pool, err := database.NewPostgresPool(ctx, cfg)
 	if err != nil {
 		return fmt.Errorf("connect to database: %w", err)
 	}
 	defer pool.Close()
 
-	// Initialize repositories
+	// Initialize repositories.
 	sellerRepo := postgres.NewSellerRepository(pool)
 	transactionRepo := postgres.NewTransactionRepository(pool)
 	analyticsRepo := postgres.NewAnalyticsRepository(pool)
 
-	// Initialize services
+	// Initialize services.
 	sellerService := service.NewSellerService(sellerRepo)
 	transactionService := service.NewTransactionService(
 		transactionRepo,
@@ -55,13 +64,14 @@ func run() error {
 		sellerService,
 	)
 
-	// Initialize handlers
+	// Initialize HTTP handlers.
 	sellerHandler := handler.NewSellerHandler(sellerService)
 	transactionHandler := handler.NewTransactionHandler(transactionService)
 	analyticsHandler := handler.NewAnalyticsHandler(analyticsService)
 
-	// Register HTTP routes
+	// Register HTTP routes.
 	mux := http.NewServeMux()
+
 	handler.RegisterRoutes(
 		mux,
 		sellerHandler,
@@ -69,14 +79,22 @@ func run() error {
 		analyticsHandler,
 	)
 
-	// Apply middleware
+	// Register Swagger UI.
+	mux.Handle(
+		"GET /swagger/",
+		httpSwagger.Handler(
+			httpSwagger.URL("/swagger/doc.json"),
+		),
+	)
+
+	// Apply middleware.
 	app := middleware.Recovery(
 		middleware.Logging(
 			middleware.CORS(mux),
 		),
 	)
 
-	// Configure HTTP server
+	// Configure HTTP server.
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
